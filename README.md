@@ -34,7 +34,7 @@ The dataset consists of three tables:
 
 
 
-
+1.
 
 ```sql
 select customer_id,
@@ -43,4 +43,33 @@ from sales as s
 inner join menu as m
 on s.product_id=m.product_id
 group by customer_id
+```
+
+2.
+
+```sql
+select customer_id,
+count(distinct order_date) as revenue
+from sales 
+group by customer_id
+```
+
+
+3.  
+
+```sql
+with rank_table as(
+select customer_id,
+order_date,
+product_name,
+rank() over(partition by customer_id order by order_date asc) as rank_No
+from sales as s
+inner join menu as m
+on s.product_id=m.product_id
+)
+select distinct
+customer_id,
+product_name
+from rank_table
+where rank_No=1
 ```
