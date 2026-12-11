@@ -73,3 +73,59 @@ product_name
 from rank_table
 where rank_No=1
 ```
+4cu sual
+
+```sql
+select product_name,
+count(s.product_id) as purchased
+from sales as s
+inner join menu as m
+on s.product_id=m.product_id
+group by product_name
+order by purchased desc
+````
+
+
+
+5. ci sual
+
+```sql
+WITH customer_purchases AS (
+SELECT
+s.customer_id,
+m.product_name,
+COUNT(*) AS purchase_count
+FROM sales AS s
+INNER JOIN menu AS m
+ON s.product_id = m.product_id
+GROUP BY
+s.customer_id,
+m.product_name
+),
+ranked_purchases AS (
+SELECT
+customer_id,
+product_name,
+purchase_count,
+RANK() OVER (
+PARTITION BY customer_id
+ORDER BY purchase_count DESC
+) AS rank_no
+FROM customer_purchases
+)
+SELECT
+customer_id,
+product_name,
+purchase_count
+FROM ranked_purchases
+WHERE rank_no = 1
+ORDER BY customer_id;
+```
+
+
+
+
+
+
+
+
