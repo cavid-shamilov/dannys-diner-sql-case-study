@@ -31,3 +31,16 @@ The dataset consists of three tables:
 - `dataset/` – Database creation and data insertion scripts.
 - `solutions/` – SQL solutions for each challenge.
 - `insights/` – Business insights and findings.
+
+
+
+
+
+```sql
+select customer_id,
+sum(price) as revenue
+from sales as s
+inner join menu as m
+on s.product_id=m.product_id
+group by customer_id
+```
