@@ -283,7 +283,9 @@ CASE
 WHEN member = 'Y' THEN
 RANK() OVER (
 PARTITION BY customer_id
-ORDER BY order_date
+ORDER BY
+CASE WHEN member = 'Y' THEN 0 ELSE 1 END,
+order_date
 )
 END AS ranking
 FROM customer_orders
