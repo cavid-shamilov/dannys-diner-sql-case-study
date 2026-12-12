@@ -122,7 +122,75 @@ WHERE rank_no = 1
 ORDER BY customer_id;
 ```
 
+6 ci sual
 
+
+```sql
+WITH rank_table AS (
+SELECT
+s.customer_id,
+m.product_name,
+s.order_date,
+mb.join_date,
+RANK() OVER (
+PARTITION BY s.customer_id
+ORDER BY s.order_date ASC
+) AS rank_no
+FROM sales AS s
+INNER JOIN menu AS m
+ON s.product_id = m.product_id
+INNER JOIN members AS mb
+ON s.customer_id = mb.customer_id
+WHERE s.order_date >= mb.join_date
+)
+SELECT
+customer_id,
+product_name
+FROM rank_table
+WHERE rank_no = 1;
+```
+7.ci sual
+
+```sql
+WITH rank_table AS (
+SELECT
+s.customer_id,
+m.product_name,
+s.order_date,
+mb.join_date,
+RANK() OVER (
+    PARTITION BY s.customer_id
+    ORDER BY s.order_date DESC
+) AS rank_no
+FROM sales AS s
+INNER JOIN menu AS m
+ON s.product_id = m.product_id
+INNER JOIN members AS mb
+ON s.customer_id = mb.customer_id
+WHERE s.order_date < mb.join_date
+)
+SELECT
+customer_id,
+product_name
+FROM rank_table
+WHERE rank_no = 1;
+```
+
+
+8,ci sual
+
+```sql
+select s.customer_id,
+sum(price) as revenue,
+COUNT(*) AS total_items
+from menu as me
+inner join sales as s
+on me.product_id=s.product_id
+inner join members as m
+on s.customer_id=m.customer_id
+where m.join_date>order_date
+group by s.customer_id
+```
 
 
 
