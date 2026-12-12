@@ -191,9 +191,107 @@ on s.customer_id=m.customer_id
 where m.join_date>order_date
 group by s.customer_id
 ```
+9.cu sual
+
+```sql
+select s.customer_id,
+sum(
+case
+when product_name='sushi' then me.price * 20 
+else me.price * 10
+end ) as point
+from menu as me
+inner join sales as s
+on me.product_id=s.product_id
+group by s.customer_id
+ ```
+
+10.cu sual 
+
+
+```sql
+SELECT
+s.customer_id,
+SUM(
+CASE
+WHEN s.order_date BETWEEN m.join_date AND DATEADD(DAY, 6, m.join_date) THEN me.price * 20
+WHEN me.product_name = 'sushi' THEN me.price * 20
+ELSE me.price * 10
+END) AS total_points
+FROM sales AS s
+INNER JOIN menu AS me
+ON s.product_id = me.product_id
+INNER JOIN members AS m
+ON s.customer_id = m.customer_id
+WHERE s.order_date <= '2021-01-31'
+GROUP BY s.customer_id;
+
+```
+
+bonus
+
+
+```sql
+CREATE VIEW dbo.customer_orders AS
+SELECT
+    s.customer_id,
+    s.order_date,
+    me.product_name,
+    me.price,
+    CASE
+        WHEN mb.customer_id IS NOT NULL THEN 'Y'
+        ELSE 'N'
+    END AS member
+FROM dbo.sales AS s
+INNER JOIN dbo.menu AS me
+    ON s.product_id = me.product_id
+LEFT JOIN dbo.members AS mb
+    ON s.customer_id = mb.customer_id;
+GO
+```
 
 
 
+bonus
+
+
+```sql
+WITH customer_orders AS (
+SELECT
+s.customer_id,
+s.order_date,
+me.product_name,
+me.price,
+CASE
+WHEN s.order_date >= mb.join_date THEN 'Y'
+ELSE 'N'
+END AS member
+FROM sales AS s
+INNER JOIN menu AS me
+ON s.product_id = me.product_id
+LEFT JOIN members AS mb
+ON s.customer_id = mb.customer_id
+),
+ranked_orders AS (
+SELECT
+customer_id,
+order_date,
+product_name,
+price,
+member,
+CASE
+WHEN member = 'Y' THEN
+RANK() OVER (
+PARTITION BY customer_id
+ORDER BY order_date
+)
+END AS ranking
+FROM customer_orders
+)
+SELECT *
+FROM ranked_orders
+ORDER BY customer_id, order_date, product_name;
+```
 
 
 
