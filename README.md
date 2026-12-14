@@ -34,7 +34,21 @@ The dataset consists of three tables:
 
 
 
-1.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+**1. What is the total amount each customer spent at the restaurant?**
 
 ```sql
 select customer_id,
@@ -45,7 +59,7 @@ on s.product_id=m.product_id
 group by customer_id
 ```
 
-2.
+**2. How many days has each customer visited the restaurant?**
 
 ```sql
 select customer_id,
@@ -54,8 +68,7 @@ from sales
 group by customer_id
 ```
 
-
-3.  
+**3. What was the first item from the menu purchased by each customer?**
 
 ```sql
 with rank_table as(
@@ -73,7 +86,8 @@ product_name
 from rank_table
 where rank_No=1
 ```
-4cu sual
+
+**4. What is the most purchased item on the menu and how many times was it purchased by all customers?**
 
 ```sql
 select product_name,
@@ -85,9 +99,7 @@ group by product_name
 order by purchased desc
 ````
 
-
-
-5. ci sual
+**5. Which item was the most popular for each customer?**
 
 ```sql
 WITH customer_purchases AS (
@@ -122,8 +134,7 @@ WHERE rank_no = 1
 ORDER BY customer_id;
 ```
 
-6 ci sual
-
+**6. Which item was purchased first by the customer after they became a member?**
 
 ```sql
 WITH rank_table AS (
@@ -149,7 +160,8 @@ product_name
 FROM rank_table
 WHERE rank_no = 1;
 ```
-7.ci sual
+
+**7. Which item was purchased just before the customer became a member?**
 
 ```sql
 WITH rank_table AS (
@@ -176,8 +188,7 @@ FROM rank_table
 WHERE rank_no = 1;
 ```
 
-
-8,ci sual
+**8. What is the total items and amount spent for each member before they became a member?**
 
 ```sql
 select s.customer_id,
@@ -191,7 +202,8 @@ on s.customer_id=m.customer_id
 where m.join_date>order_date
 group by s.customer_id
 ```
-9.cu sual
+
+**9. If each $1 spent equates to 10 points and sushi has a 2x points multiplier - how many points would each customer have?**
 
 ```sql
 select s.customer_id,
@@ -204,9 +216,9 @@ from menu as me
 inner join sales as s
 on me.product_id=s.product_id
 group by s.customer_id
- ```
+```
 
-10.cu sual 
+**10. In the first week after a customer joins the program (including their join date) they earn 2x points on all items, not just sushi - how many points do customer A and B have at the end of January?**
 
 
 ```sql
@@ -225,11 +237,8 @@ INNER JOIN members AS m
 ON s.customer_id = m.customer_id
 WHERE s.order_date <= '2021-01-31'
 GROUP BY s.customer_id;
-
 ```
-
-bonus
-
+Bonus Questions
 
 ```sql
 CREATE VIEW dbo.customer_orders AS
