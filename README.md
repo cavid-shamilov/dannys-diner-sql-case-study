@@ -80,90 +80,84 @@ order by purchased desc
 **5. Which item was the most popular for each customer?**
 
 ```sql
-WITH customer_purchases AS (
-SELECT
+with customer_purchases as (
+select
 s.customer_id,
 m.product_name,
-COUNT(*) AS purchase_count
-FROM sales AS s
-INNER JOIN menu AS m
-ON s.product_id = m.product_id
-GROUP BY
+count(*) as purchase_count
+from sales as s
+inner join menu as m
+on s.product_id = m.product_id
+group by 
 s.customer_id,
 m.product_name
 ),
-ranked_purchases AS (
-SELECT
+ranked_purchases as (
+select
 customer_id,
 product_name,
 purchase_count,
-RANK() OVER (
-PARTITION BY customer_id
-ORDER BY purchase_count DESC
-) AS rank_no
-FROM customer_purchases
+rank() over (partition by customer_id order by  purchase_count desc) as rank_no
+from customer_purchases
 )
-SELECT
+select
 customer_id,
 product_name,
 purchase_count
-FROM ranked_purchases
-WHERE rank_no = 1
-ORDER BY customer_id;
+from ranked_purchases
+where rank_no = 1
+order by customer_id;
 ```
 
 **6. Which item was purchased first by the customer after they became a member?**
 
 ```sql
-WITH rank_table AS (
-SELECT
+with rank_table as (
+select
 s.customer_id,
 m.product_name,
 s.order_date,
 mb.join_date,
-RANK() OVER (
-PARTITION BY s.customer_id
-ORDER BY s.order_date ASC
-) AS rank_no
-FROM sales AS s
-INNER JOIN menu AS m
+rank() over (
+partition by s.customer_id
+order by s.order_date asc
+) as rank_no
+from sales as s
+inner join menu as m
 ON s.product_id = m.product_id
-INNER JOIN members AS mb
-ON s.customer_id = mb.customer_id
-WHERE s.order_date >= mb.join_date
+inner join members as mb
+on s.customer_id = mb.customer_id
+where s.order_date >= mb.join_date
 )
-SELECT
+select
 customer_id,
 product_name
-FROM rank_table
-WHERE rank_no = 1;
+from rank_table
+where rank_no = 1
 ```
 
 **7. Which item was purchased just before the customer became a member?**
 
 ```sql
-WITH rank_table AS (
-SELECT
+with rank_table as (
+select
 s.customer_id,
 m.product_name,
 s.order_date,
 mb.join_date,
-RANK() OVER (
-    PARTITION BY s.customer_id
-    ORDER BY s.order_date DESC
-) AS rank_no
-FROM sales AS s
-INNER JOIN menu AS m
-ON s.product_id = m.product_id
-INNER JOIN members AS mb
-ON s.customer_id = mb.customer_id
-WHERE s.order_date < mb.join_date
+rank() over ( partition by s.customer_id order by  s.order_date desc) as rank_no
+from sales as s
+inner join menu as m
+on s.product_id = m.product_id
+inner join members as mb
+on s.customer_id = mb.customer_id
+where s.order_date < mb.join_date
 )
-SELECT
+select
 customer_id,
 product_name
-FROM rank_table
-WHERE rank_no = 1;
+from rank_table
+where rank_no = 1
 ```
 
 **8. What is the total items and amount spent for each member before they became a member?**
@@ -171,7 +165,7 @@ WHERE rank_no = 1;
 ```sql
 select s.customer_id,
 sum(price) as revenue,
-COUNT(*) AS total_items
+count(*) as total_items
 from menu as me
 inner join sales as s
 on me.product_id=s.product_id
@@ -200,21 +194,20 @@ group by s.customer_id
 
 
 ```sql
-SELECT
+select
 s.customer_id,
-SUM(
-CASE
-WHEN s.order_date BETWEEN m.join_date AND DATEADD(DAY, 6, m.join_date) THEN me.price * 20
-WHEN me.product_name = 'sushi' THEN me.price * 20
-ELSE me.price * 10
-END) AS total_points
-FROM sales AS s
-INNER JOIN menu AS me
-ON s.product_id = me.product_id
-INNER JOIN members AS m
-ON s.customer_id = m.customer_id
-WHERE s.order_date <= '2021-01-31'
-GROUP BY s.customer_id;
+sum(
+case
+when s.order_date BETWEEN m.join_date AND dateadd(day, 6, m.join_date) then me.price * 20
+when me.product_name = 'sushi' then me.price * 20
+else me.price * 10 end) as total_points
+from sales as s
+inner join menu as me
+on s.product_id = me.product_id
+inner join members as m
+on s.customer_id = m.customer_id
+where s.order_date <= '2021-01-31'
+group by s.customer_id
 ```
 
 **Bonus Questions**
@@ -222,22 +215,21 @@ GROUP BY s.customer_id;
 **1. Join All The Things**
 
 ```sql
-CREATE VIEW dbo.customer_orders AS
-SELECT
-    s.customer_id,
-    s.order_date,
-    me.product_name,
-    me.price,
-    CASE
-        WHEN mb.customer_id IS NOT NULL THEN 'Y'
-        ELSE 'N'
-    END AS member
-FROM dbo.sales AS s
-INNER JOIN dbo.menu AS me
-    ON s.product_id = me.product_id
-LEFT JOIN dbo.members AS mb
-    ON s.customer_id = mb.customer_id;
-GO
+create view dbo.customer_orders as
+select
+s.customer_id,
+s.order_date,
+me.product_name,
+me.price,
+case
+when mb.customer_id is not null then 'Y'
+else 'N' end as member
+from dbo.sales as s
+inner join dbo.menu as me
+on s.product_id = me.product_id
+left join dbo.members as mb
+on s.customer_id = mb.customer_id;
+go
 ```
 
 **2. Rank All The Things**
