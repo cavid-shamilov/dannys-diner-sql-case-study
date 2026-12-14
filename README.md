@@ -238,7 +238,10 @@ ON s.customer_id = m.customer_id
 WHERE s.order_date <= '2021-01-31'
 GROUP BY s.customer_id;
 ```
-Bonus Questions
+
+**Bonus Questions**
+
+**1. Join All The Things**
 
 ```sql
 CREATE VIEW dbo.customer_orders AS
@@ -259,49 +262,40 @@ LEFT JOIN dbo.members AS mb
 GO
 ```
 
-
-
-bonus
-
+**2. Rank All The Things**
 
 ```sql
-WITH customer_orders AS (
-SELECT
+with customer_orders as (
+select
 s.customer_id,
 s.order_date,
 me.product_name,
 me.price,
-CASE
-WHEN s.order_date >= mb.join_date THEN 'Y'
-ELSE 'N'
-END AS member
-FROM sales AS s
-INNER JOIN menu AS me
-ON s.product_id = me.product_id
-LEFT JOIN members AS mb
-ON s.customer_id = mb.customer_id
+case
+when s.order_date >= mb.join_date then 'Y'
+else 'N' end as member
+from sales as s
+inner join menu as me
+on s.product_id = me.product_id
+left join members as mb
+on s.customer_id = mb.customer_id
 ),
-ranked_orders AS (
-SELECT
+ranked_orders as (
+select
 customer_id,
 order_date,
 product_name,
 price,
 member,
-CASE
-WHEN member = 'Y' THEN
-RANK() OVER (
-PARTITION BY customer_id
-ORDER BY
-CASE WHEN member = 'Y' THEN 0 ELSE 1 END,
-order_date
+case
+when member = 'Y' then
+rank() over (partition by customer_id order by case when member = 'Y' then 0 else 1 end,order_date)
+end as ranking
+from customer_orders
 )
-END AS ranking
-FROM customer_orders
-)
-SELECT *
-FROM ranked_orders
-ORDER BY customer_id, order_date, product_name;
+select *
+from  ranked_orders
+order by customer_id, order_date, product_name;
 ```
 
 
